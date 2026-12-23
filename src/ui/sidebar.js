@@ -174,14 +174,7 @@ export async function selectStructureAnywhere(partId) {
 
       // Re-read the row after the await: it may have been rebuilt while the
       // model was in flight.
-      const group = groupEl();
-      const checkbox = group?.querySelector('[data-system-checkbox]');
-      const content = group?.querySelector('.system-group-content');
-      if (checkbox) checkbox.checked = true;
-      if (content) {
-        content.style.display = 'block';
-        if (content.children.length === 0) populateSystemStructures(systemId, content);
-      }
+      syncSystemRow(systemId);
       showSystem(systemId);
     }
   }

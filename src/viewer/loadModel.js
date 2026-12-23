@@ -1,11 +1,11 @@
 // Model Loading - GLB loading, mesh registry, material handling
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { state, setLoadingSystem } from '../state/store.js';
 import { asset } from '../utils/paths.js';
-import { enhanceMaterialForSystem } from './materials.js';
+import { enhanceMaterialForSystem, getViewMode, applyViewModeToModel } from './materials.js';
 
 // Without an acceleration structure, picking cost grows with the triangle
 // count: 10.4M triangles tested per pointer event across seven systems.
@@ -13,10 +13,10 @@ THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
-// The Z-Anatomy models are exported with Draco compression, so the decoder
-// (copied into public/draco) is required to read them.
+// Use Three.js's built-in content-hashed glTF Draco WASM config so Vite
+// bundles it directly into dist/assets/ without duplicating public/draco/.
 const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath(asset('draco/'));
+dracoLoader.setDecoderPath(DRACO_GLTF_CONFIG);
 // Fetch the decoder alongside the first model instead of after it: otherwise
 // the two requests are serialised on the critical path.
 dracoLoader.preload();
@@ -125,6 +125,11 @@ async function loadModelOnce(systemId, viewer, options = {}) {
 
   const model = gltf.scene;
   processModel(model, systemId, viewer);
+
+  const activeMode = getViewMode();
+  if (activeMode !== 'realistic') {
+    applyViewModeToModel(model, activeMode);
+  }
 
   // Compiling before the model joins the scene keeps the first frame after a
   // load from stalling on shader and buffer upload.

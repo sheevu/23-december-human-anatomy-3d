@@ -3,7 +3,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'assets-src/**', 'public/draco/**']
+    ignores: ['dist/**', 'node_modules/**', 'assets-src/**']
   },
   js.configs.recommended,
   {
@@ -23,6 +23,12 @@ export default [
       'no-undef': 'error',
       'no-unused-vars': ['error', { args: 'none', varsIgnorePattern: '^_' }],
       'no-console': ['warn', { allow: ['warn', 'error'] }]
+    }
+  },
+  {
+    files: ['tools/**/*.mjs'],
+    rules: {
+      'no-console': 'off'
     }
   }
 ];

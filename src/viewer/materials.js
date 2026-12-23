@@ -106,6 +106,22 @@ function applyModeToMaterial(mat, mode, sys) {
   mat.needsUpdate = true;
 }
 
+export function applyViewModeToModel(model, mode = currentViewMode) {
+  if (!model || mode === 'realistic') return;
+  const visited = new Set();
+  model.traverse(obj => {
+    if (!obj.isMesh || obj.userData?.isBodyShell || obj.userData?.isAtmosphere) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    const sys = obj.userData?.system || 'skeletal';
+
+    for (const mat of mats) {
+      if (!mat || visited.has(mat)) continue;
+      visited.add(mat);
+      applyModeToMaterial(mat, mode, sys);
+    }
+  });
+}
+
 export function applyViewMode(mode, viewer) {
   currentViewMode = mode;
   const { scene } = viewer;

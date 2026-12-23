@@ -9,7 +9,24 @@ export default defineConfig(({ command }) => ({
   base: command === 'build' ? REPO_BASE : '/',
   build: {
     target: 'esnext',
-    assetsInlineLimit: 0
+    assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 700,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'three',
+              test: /node_modules[\\/]three[\\/]/
+            },
+            {
+              name: 'bvh',
+              test: /node_modules[\\/]three-mesh-bvh[\\/]/
+            }
+          ]
+        }
+      }
+    }
   },
   server: {
     port: 3000,

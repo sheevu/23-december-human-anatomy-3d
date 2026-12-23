@@ -77,7 +77,25 @@ export function createExplorationController(viewer) {
       box.getSize(bodySize);
     }
     boundsDirty = false;
+    // Keep newly loaded systems in sync when exploded view is already active.
+    if (state.explodeCurrent > 0.0005) {
+      applyExplodeOffset(state.explodeCurrent);
+    }
     syncContinuousRender();
+  }
+
+  function applyExplodeOffset(amount) {
+    for (let i = 0; i < explodableMeshes.length; i++) {
+      const obj = explodableMeshes[i];
+      const orig = originalPositions.get(obj);
+      const center = meshCenters.get(obj);
+      if (!orig || !center) continue;
+
+      scratchDir.subVectors(center, bodyCenter);
+      if (scratchDir.lengthSq() < 0.0001) scratchDir.set(0, 0.1, 0);
+      scratchDir.multiplyScalar(amount * 0.85);
+      obj.position.copy(orig).add(scratchDir);
+    }
   }
 
   function updateClippingPlane() {
@@ -127,17 +145,7 @@ export function createExplorationController(viewer) {
         Math.min(1, delta * 8)
       );
 
-      for (let i = 0; i < explodableMeshes.length; i++) {
-        const obj = explodableMeshes[i];
-        const orig = originalPositions.get(obj);
-        const center = meshCenters.get(obj);
-        if (!orig || !center) continue;
-
-        scratchDir.subVectors(center, bodyCenter);
-        if (scratchDir.lengthSq() < 0.0001) scratchDir.set(0, 0.1, 0);
-        scratchDir.multiplyScalar(state.explodeCurrent * 0.85);
-        obj.position.copy(orig).add(scratchDir);
-      }
+      applyExplodeOffset(state.explodeCurrent);
     } else if (state.explodeTarget === 0 && state.explodeCurrent !== 0) {
       state.explodeCurrent = 0;
       for (let i = 0; i < explodableMeshes.length; i++) {
